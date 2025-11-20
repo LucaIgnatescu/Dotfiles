@@ -81,6 +81,29 @@ else
   echo "📝 Committing changes..."
   git commit -m "dotfiles: $(date '+%Y-%m-%d %H:%M:%S')" || { echo "❌ Failed to commit"; exit 1; }
   echo "🚀 Pushing to remote..."
-  git push || { echo "❌ Failed to push"; exit 1; }
-  echo "✅ Dotfiles pushed successfully!"
+
+  # Get current branch name
+  current_branch=$(git branch --show-current)
+
+  # Retry logic for git push with exponential backoff
+  max_retries=4
+  retry_count=0
+  retry_delay=2
+
+  while [ $retry_count -lt $max_retries ]; do
+    if git push -u origin "$current_branch"; then
+      echo "✅ Dotfiles pushed successfully!"
+      break
+    else
+      retry_count=$((retry_count + 1))
+      if [ $retry_count -lt $max_retries ]; then
+        echo "⚠️  Push failed, retrying in ${retry_delay}s... (attempt $((retry_count + 1))/$max_retries)"
+        sleep $retry_delay
+        retry_delay=$((retry_delay * 2))
+      else
+        echo "❌ Failed to push after $max_retries attempts"
+        exit 1
+      fi
+    fi
+  done
 fi

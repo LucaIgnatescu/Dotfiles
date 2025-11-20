@@ -112,7 +112,10 @@ alias vim="nvim"
 export TERM="xterm-256color"
 export COLORTERM="truecolor"
 
-export PATH="$(brew --prefix python)/bin:$PATH"
+# Add Python from Homebrew to PATH if brew is installed
+if command -v brew >/dev/null 2>&1; then
+  export PATH="$(brew --prefix python)/bin:$PATH"
+fi
 
 
 export NVM_DIR="$HOME/.nvm"
